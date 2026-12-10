@@ -8,7 +8,15 @@
 </head>
 <body>
 <div id="app">
+  
+  <!-- ===== ГЛАВНОЕ МЕНЮ ===== -->
   <div class="screen active" id="screen-main">
+    <!-- Фоновые персонажи -->
+    <div class="menu-bg">
+      <div class="bg-zombie" id="menu-zombie"></div>
+      <div class="bg-player" id="menu-player"></div>
+    </div>
+
     <h1 class="title">MAZE HUNTER</h1>
     <p class="subtitle">2D Хоррор • Выживание • Лабиринт</p>
     <div class="menu">
@@ -19,6 +27,7 @@
     </div>
   </div>
 
+  <!-- ===== КАМПАНИЯ ===== -->
   <div class="screen" id="screen-campaign">
     <div class="panel">
       <h2>Кампания</h2>
@@ -30,6 +39,7 @@
     </div>
   </div>
 
+  <!-- ===== БЕСКОНЕЧНЫЙ РЕЖИМ ===== -->
   <div class="screen" id="screen-endless">
     <div class="panel">
       <h2>Бесконечный режим</h2>
@@ -38,6 +48,7 @@
         <button class="diff-btn selected" data-diff="easy">Лёгкая</button>
         <button class="diff-btn" data-diff="normal">Средняя</button>
         <button class="diff-btn" data-diff="hard">Сложная</button>
+        <button class="diff-btn" data-diff="nightmare">Кошмар</button>
       </div>
       <div style="text-align:center;">
         <button class="btn" style="width:220px;margin:0 auto;" id="btn-start-endless">▶ Начать</button>
@@ -46,6 +57,7 @@
     </div>
   </div>
 
+  <!-- ===== МАГАЗИН ===== -->
   <div class="screen" id="screen-shop">
     <div class="panel">
       <h2>Магазин</h2>
@@ -53,12 +65,14 @@
       <div class="shop-tabs" id="shop-tabs">
         <button class="shop-tab active" data-tab="weapons">Оружие</button>
         <button class="shop-tab" data-tab="skins-player">Скины игрока</button>
+        <button class="shop-tab" data-tab="upgrades">Прокачка</button>
       </div>
       <div class="shop-grid" id="shop-grid"></div>
       <button class="back-btn" data-goto="main">← Назад</button>
     </div>
   </div>
 
+  <!-- ===== НАСТРОЙКИ ===== -->
   <div class="screen" id="screen-settings">
     <div class="panel">
       <h2>Настройки</h2>
@@ -77,6 +91,7 @@
     </div>
   </div>
 
+  <!-- ===== ИГРА ===== -->
   <div class="screen" id="screen-game">
     <canvas id="game-canvas"></canvas>
     <div id="hud">
