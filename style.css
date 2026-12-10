@@ -5,6 +5,16 @@ html, body { width: 100%; height: 100%; background: #05070d; font-family: 'Segoe
 .screen { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 20px; background: radial-gradient(circle at 50% 0%, rgba(0,180,255,0.12), transparent 60%), #05070d; }
 .screen.active { display: flex; }
 
+/* ===== ФОН В ГЛАВНОМ МЕНЮ ===== */
+.menu-bg { position: absolute; inset: 0; overflow: hidden; z-index: 0; pointer-events: none; }
+.bg-zombie { position: absolute; bottom: 5%; left: 10%; width: 150px; height: 150px; background: #4ade80; border-radius: 50%; box-shadow: 0 0 30px #166534; animation: zombieBreathe 2s infinite alternate; }
+.bg-zombie::after { content: '🧟'; position: absolute; font-size: 100px; top: 10px; left: 15px; }
+.bg-player { position: absolute; bottom: 5%; right: 10%; width: 160px; height: 160px; background: #00e5ff; border-radius: 50%; box-shadow: 0 0 30px #0369a1; animation: playerBreathe 3s infinite alternate; z-index: 1; }
+.bg-player::after { content: '🔫'; position: absolute; font-size: 90px; top: 20px; left: 60px; transform: rotate(-30deg); }
+@keyframes zombieBreathe { 0% { transform: scale(1) translateX(0); } 100% { transform: scale(1.05) translateX(20px); } }
+@keyframes playerBreathe { 0% { transform: scale(1); } 100% { transform: scale(1.05); } }
+
+.title, .subtitle, .menu { position: relative; z-index: 10; }
 .title { font-size: clamp(38px, 8vw, 84px); font-weight: 900; letter-spacing: 6px; text-transform: uppercase; background: linear-gradient(90deg, #00e5ff, #a855f7, #ff2d75); -webkit-background-clip: text; background-clip: text; color: transparent; margin-bottom: 8px; animation: pulseGlow 3s ease-in-out infinite; }
 @keyframes pulseGlow { 0%,100% { filter: drop-shadow(0 0 8px rgba(0,200,255,0.5)); } 50% { filter: drop-shadow(0 0 22px rgba(168,85,247,0.8)); } }
 .subtitle { font-size: 14px; letter-spacing: 4px; color: #6b7a99; text-transform: uppercase; margin-bottom: 40px; }
@@ -15,7 +25,7 @@ html, body { width: 100%; height: 100%; background: #05070d; font-family: 'Segoe
 .btn.danger { border-color: rgba(255,45,117,0.5); }
 .btn.danger:hover { border-color: #ff2d75; box-shadow: 0 0 20px rgba(255,45,117,0.5); }
 
-.panel { background: rgba(10,16,30,0.85); border: 1px solid rgba(0,200,255,0.25); border-radius: 16px; padding: 30px; width: min(720px, 94vw); max-height: 80vh; overflow-y: auto; }
+.panel { background: rgba(10,16,30,0.85); border: 1px solid rgba(0,200,255,0.25); border-radius: 16px; padding: 30px; width: min(720px, 94vw); max-height: 80vh; overflow-y: auto; z-index: 10; }
 .panel h2 { font-size: 26px; letter-spacing: 3px; color: #00e5ff; margin-bottom: 20px; text-align: center; }
 
 .worlds { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 14px; }
@@ -34,6 +44,7 @@ html, body { width: 100%; height: 100%; background: #05070d; font-family: 'Segoe
 .diff-btn { padding: 10px 22px; border-radius: 10px; cursor: pointer; background: rgba(20,30,50,0.9); border: 1px solid rgba(0,200,255,0.3); color: #cfe8ff; font-weight: 700; font-size: 13px; }
 .diff-btn.selected { border-color: #ff2d75; box-shadow: 0 0 16px rgba(255,45,117,0.45); color: #fff; }
 
+/* ===== МАГАЗИН ===== */
 .shop-tabs { display: flex; gap: 8px; margin-bottom: 20px; justify-content: center; }
 .shop-tab { padding: 8px 16px; border-radius: 8px; cursor: pointer; background: rgba(20,30,50,0.9); border: 1px solid rgba(0,200,255,0.25); color: #cfe8ff; font-weight: 700; font-size: 13px; }
 .shop-tab.active { border-color: #00e5ff; box-shadow: 0 0 14px rgba(0,229,255,0.35); }
@@ -45,6 +56,7 @@ html, body { width: 100%; height: 100%; background: #05070d; font-family: 'Segoe
 .shop-item .price { color: #fbbf24; font-weight: 800; margin-bottom: 8px; font-size: 13px; }
 .shop-item button { width: 100%; padding: 8px; border-radius: 8px; cursor: pointer; background: rgba(0,229,255,0.12); border: 1px solid rgba(0,229,255,0.4); color: #00e5ff; font-weight: 700; font-size: 12px; }
 .shop-item button:disabled { opacity: 0.4; cursor: not-allowed; }
+.shop-icon { font-size: 40px; margin-bottom: 10px; display: block; }
 
 .setting-row { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; border-bottom: 1px solid rgba(80,90,120,0.25); }
 .setting-row label { font-weight: 700; font-size: 14px; }
