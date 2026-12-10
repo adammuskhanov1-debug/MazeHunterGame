@@ -37,22 +37,28 @@ document.getElementById('btn-start-endless').addEventListener('click', () => sta
 // ============================================================
 // 2. МАГАЗИН И СОХРАНЕНИЯ
 // ============================================================
-const DEFAULT_SAVE = { coins: 1500, ownedWeapons: ['Пистолет'], currentWeapon: 'Пистолет', ownedPlayerSkins: ['Стандарт'], currentPlayerSkin: 'Стандарт', upgrades: { hp: 0, speed: 0 } };
+const DEFAULT_SAVE = { coins: 2000, ownedWeapons: ['Пистолет'], currentWeapon: 'Пистолет', ownedPlayerSkins: ['Стандарт'], currentPlayerSkin: 'Стандарт', upgrades: { hp: 0, speed: 0 } };
 function loadSave() { try { const raw = localStorage.getItem('mazeHunterSave2D'); return raw ? JSON.parse(raw) : JSON.parse(JSON.stringify(DEFAULT_SAVE)); } catch (e) { return JSON.parse(JSON.stringify(DEFAULT_SAVE)); } }
 let SAVE = loadSave();
 function persist() { localStorage.setItem('mazeHunterSave2D', JSON.stringify(SAVE)); }
 
+// Красивые иконки для магазина
 const WEAPONS = {
-  'Пистолет': { price:0, dmg:20, rate: 300, color:'#cbd5e1' },
-  'Узи': { price:800, dmg:15, rate: 100, color:'#94a3b8' },
-  'Дробовик': { price:1200, dmg:60, rate: 700, color:'#78350f' },
-  'Снайперка': { price:2500, dmg:150, rate: 1000, color:'#0f172a' },
+  'Пистолет': { price:0, dmg:20, rate: 300, color:'#cbd5e1', icon:'🔫' },
+  'Узи': { price:800, dmg:15, rate: 100, color:'#94a3b8', icon:'💥' },
+  'Дробовик': { price:1200, dmg:70, rate: 700, color:'#78350f', icon:'🌫️' },
+  'Снайперка': { price:2500, dmg:200, rate: 1000, color:'#0f172a', icon:'🎯' },
+  'РПГ': { price:4000, dmg:300, rate: 1500, color:'#ef4444', icon:'🚀' },
 };
 const PLAYER_SKINS = {
-  'Стандарт': { price:0, color:'#00e5ff', eye:'#fff' },
-  'Ниндзя': { price:700, color:'#1e293b', eye:'#f87171' },
-  'Кибер': { price:1200, color:'#a855f7', eye:'#00e5ff' },
-  'Золотой': { price:2500, color:'#fbbf24', eye:'#fff' },
+  'Стандарт': { price:0, color:'#00e5ff', eye:'#fff', icon:'👤' },
+  'Ниндзя': { price:700, color:'#1e293b', eye:'#f87171', icon:'🥷' },
+  'Кибер': { price:1200, color:'#a855f7', eye:'#00e5ff', icon:'🤖' },
+  'Золотой': { price:2500, color:'#fbbf24', eye:'#fff', icon:'👑' },
+};
+const UPGRADES = {
+  hp: { name: '+50 Макс. HP', max: 3, prices: [500, 1000, 2000], icon:'❤️' },
+  speed: { name: '+15% Скорость', max: 3, prices: [600, 1200, 2400], icon:'⚡' },
 };
 
 function refreshCoinDisplays() { const s = document.getElementById('shop-coins'); if(s) s.textContent = '💰 ' + SAVE.coins; const h = document.getElementById('hud-coins'); if(h) h.textContent = '💰 ' + SAVE.coins; }
@@ -62,11 +68,12 @@ let currentShopTab = 'weapons';
 function renderShop(tab) {
   currentShopTab = tab || currentShopTab;
   const grid = document.getElementById('shop-grid'); grid.innerHTML = '';
+  
   if (currentShopTab === 'weapons') {
     for (const [name, w] of Object.entries(WEAPONS)) {
       const owned = SAVE.ownedWeapons.includes(name), equipped = SAVE.currentWeapon === name;
       const item = document.createElement('div'); item.className = 'shop-item' + (owned ? ' owned' : '');
-      item.innerHTML = `<div class="iname">${name}</div><div class="istat">Урон: ${w.dmg}</div><div class="price">${w.price === 0 ? 'Бесплатно' : '💰 ' + w.price}</div><button ${owned ? (equipped ? 'disabled' : '') : ''}>${owned ? (equipped ? 'Экипировано' : 'Выбрать') : 'Купить'}</button>`;
+      item.innerHTML = `<span class="shop-icon">${w.icon}</span><div class="iname">${name}</div><div class="istat">Урон: ${w.dmg}</div><div class="price">${w.price === 0 ? 'Бесплатно' : '💰 ' + w.price}</div><button ${owned ? (equipped ? 'disabled' : '') : ''}>${owned ? (equipped ? 'Экипировано' : 'Выбрать') : 'Купить'}</button>`;
       item.querySelector('button').addEventListener('click', () => {
         if (owned) { SAVE.currentWeapon = name; persist(); renderShop(); }
         else if (spendCoins(w.price)) { SAVE.ownedWeapons.push(name); SAVE.currentWeapon = name; persist(); renderShop(); }
@@ -77,10 +84,21 @@ function renderShop(tab) {
     for (const [name, s] of Object.entries(PLAYER_SKINS)) {
       const owned = SAVE.ownedPlayerSkins.includes(name), equipped = SAVE.currentPlayerSkin === name;
       const item = document.createElement('div'); item.className = 'shop-item' + (owned ? ' owned' : '');
-      item.innerHTML = `<div class="iname" style="color:${s.color}">${name}</div><div class="istat">Скин</div><div class="price">💰 ${s.price}</div><button ${owned ? (equipped ? 'disabled' : '') : ''}>${owned ? (equipped ? 'Активен' : 'Выбрать') : 'Купить'}</button>`;
+      item.innerHTML = `<span class="shop-icon">${s.icon}</span><div class="iname" style="color:${s.color}">${name}</div><div class="istat">Скин</div><div class="price">💰 ${s.price}</div><button ${owned ? (equipped ? 'disabled' : '') : ''}>${owned ? (equipped ? 'Активен' : 'Выбрать') : 'Купить'}</button>`;
       item.querySelector('button').addEventListener('click', () => {
         if (owned) { SAVE.currentPlayerSkin = name; persist(); renderShop(); }
         else if (spendCoins(s.price)) { SAVE.ownedPlayerSkins.push(name); SAVE.currentPlayerSkin = name; persist(); renderShop(); }
+      });
+      grid.appendChild(item);
+    }
+  } else if (currentShopTab === 'upgrades') {
+    for (const [key, u] of Object.entries(UPGRADES)) {
+      const lvl = SAVE.upgrades[key] || 0, maxed = lvl >= u.max, price = maxed ? 0 : u.prices[lvl];
+      const item = document.createElement('div'); item.className = 'shop-item' + (maxed ? ' owned' : '');
+      item.innerHTML = `<span class="shop-icon">${u.icon}</span><div class="iname">${u.name}</div><div class="istat">Уровень: ${lvl}/${u.max}</div><div class="price">${maxed ? 'МАКС' : '💰 ' + price}</div><button ${maxed ? 'disabled' : ''}>${maxed ? 'Максимум' : 'Улучшить'}</button>`;
+      item.querySelector('button').addEventListener('click', () => {
+        if (maxed) return;
+        if (spendCoins(price)) { SAVE.upgrades[key] = lvl + 1; persist(); renderShop(); }
       });
       grid.appendChild(item);
     }
@@ -107,12 +125,10 @@ const btnPause = document.getElementById('btn-pause');
 let G = null;
 let reqId = null;
 const TILE = 80; 
-const FOV = Math.PI / 2.5; 
 
 function resizeCanvas() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
 window.addEventListener('resize', resizeCanvas); resizeCanvas();
 
-// Генератор лабиринта
 function generateMaze(w, h) {
   const grid = Array(h).fill().map(() => Array(w).fill(1));
   const stack = []; let cx = 1, cy = 1; grid[cy][cx] = 0;
@@ -139,30 +155,34 @@ function startGame(level, worldIndex, mode = 'campaign', diff = 'easy') {
   const mapH = 15 + Math.floor(level / 5);
   const maze = generateMaze(mapW, mapH);
 
+  // Прокачка HP
+  const maxHp = 200 + (SAVE.upgrades.hp * 50);
+  const speed = 300 + (SAVE.upgrades.speed * 45);
+
   G = {
     level, mode, diff, mapW, mapH, maze,
-    player: { x: 1.5*TILE, y: 1.5*TILE, r: 20, hp: 200, maxHp: 200, speed: 300, angle: 0, lastShot: 0 },
+    player: { x: 1.5*TILE, y: 1.5*TILE, r: 20, hp: maxHp, maxHp: maxHp, speed: speed, angle: 0, lastShot: 0, shield: false },
     keys: {}, mouse: { x: 0, y: 0, down: false },
     camera: { x: 0, y: 0 }, bullets: [], enemies: [], loot: [], particles: [],
     time: 0, lastTime: performance.now()
   };
 
-  // Спавн врагов
+  // Враги
   const enemyCount = 2 + Math.floor(level / 2);
   for (let i = 0; i < enemyCount; i++) {
     let ex, ey;
     do { ex = Math.floor(Math.random()*(mapW-2))+1; ey = Math.floor(Math.random()*(mapH-2))+1; } while(maze[ey][ex] === 1 || (ex < 4 && ey < 4));
-    G.enemies.push({ x: ex*TILE+TILE/2, y: ey*TILE+TILE/2, r: 18, hp: 100, speed: 100, type: 'zombie', lastAttack: 0 });
+    G.enemies.push({ x: ex*TILE+TILE/2, y: ey*TILE+TILE/2, r: 18, hp: 100 + (level*10), speed: 100, type: 'zombie', lastAttack: 0 });
   }
-  // Спавн лута (аптечки, монеты, щиты)
-  for (let i = 0; i < 10; i++) {
+  
+  // Лут
+  for (let i = 0; i < 12; i++) {
     let lx, ly;
     do { lx = Math.floor(Math.random()*(mapW-2))+1; ly = Math.floor(Math.random()*(mapH-2))+1; } while(maze[ly][lx] === 1);
-    const type = Math.random() < 0.5 ? 'coin' : (Math.random() < 0.5 ? 'medkit' : 'shield');
+    const type = Math.random() < 0.4 ? 'coin' : (Math.random() < 0.6 ? 'medkit' : 'shield');
     G.loot.push({ x: lx*TILE+TILE/2, y: ly*TILE+TILE/2, type: type, r: 15 });
   }
 
-  // Управление
   window.onkeydown = (e) => { G.keys[e.code] = true; };
   window.onkeyup = (e) => { G.keys[e.code] = false; };
   canvas.onmousemove = (e) => { const rect = canvas.getBoundingClientRect(); G.mouse.x = e.clientX - rect.left; G.mouse.y = e.clientY - rect.top; };
@@ -188,7 +208,6 @@ function gameLoop(time) {
 function update(dt, time) {
   const p = G.player;
   
-  // Движение (WASD)
   let dx = 0, dy = 0;
   if (G.keys['KeyW'] || G.keys['ArrowUp']) dy -= 1;
   if (G.keys['KeyS'] || G.keys['ArrowDown']) dy += 1;
@@ -199,23 +218,29 @@ function update(dt, time) {
   
   const nextX = p.x + dx * p.speed * dt;
   const nextY = p.y + dy * p.speed * dt;
-  // Коллизии со стенами (по центрам клеток)
+  
   if (G.maze[Math.floor(nextY/TILE)]?.[Math.floor(p.x/TILE)] !== 1) p.y = nextY;
   if (G.maze[Math.floor(p.y/TILE)]?.[Math.floor(nextX/TILE)] !== 1) p.x = nextX;
 
-  // Поворот к мыши
   const worldMouseX = G.mouse.x + G.camera.x;
   const worldMouseY = G.mouse.y + G.camera.y;
   p.angle = Math.atan2(worldMouseY - p.y, worldMouseX - p.x);
 
-  // Стрельба
   if (G.mouse.down && time > p.lastShot) {
     const w = WEAPONS[SAVE.currentWeapon];
     p.lastShot = time + w.rate;
-    G.bullets.push({ x: p.x + Math.cos(p.angle)*p.r, y: p.y + Math.sin(p.angle)*p.r, vx: Math.cos(p.angle)*1000, vy: Math.sin(p.angle)*1000, r: 5, life: 2, dmg: w.dmg, color: w.color });
+    
+    // Если РПГ или дробовик - стреляем несколькими пулями (спред)
+    if (SAVE.currentWeapon === 'Дробовик') {
+      for(let i=0; i<5; i++) {
+        const spread = (Math.random() - 0.5) * 0.4;
+        G.bullets.push({ x: p.x + Math.cos(p.angle)*p.r, y: p.y + Math.sin(p.angle)*p.r, vx: Math.cos(p.angle+spread)*1000, vy: Math.sin(p.angle+spread)*1000, r: 4, life: 1, dmg: w.dmg/5, color: w.color });
+      }
+    } else {
+      G.bullets.push({ x: p.x + Math.cos(p.angle)*p.r, y: p.y + Math.sin(p.angle)*p.r, vx: Math.cos(p.angle)*1200, vy: Math.sin(p.angle)*1200, r: 5, life: 2, dmg: w.dmg, color: w.color });
+    }
   }
 
-  // Обновление пуль
   for (let i = G.bullets.length-1; i >= 0; i--) {
     const b = G.bullets[i]; b.x += b.vx*dt; b.y += b.vy*dt; b.life -= dt;
     if (b.life <= 0 || G.maze[Math.floor(b.y/TILE)]?.[Math.floor(b.x/TILE)] === 1) {
@@ -223,7 +248,6 @@ function update(dt, time) {
     }
   }
 
-  // Обновление врагов
   for (let enemy of G.enemies) {
     const ex = p.x - enemy.x; const ey = p.y - enemy.y; const dist = Math.hypot(ex, ey);
     if (dist > 0) {
@@ -233,24 +257,21 @@ function update(dt, time) {
       if (G.maze[Math.floor(ny/TILE)]?.[Math.floor(enemy.x/TILE)] !== 1) enemy.y = ny;
       if (G.maze[Math.floor(enemy.y/TILE)]?.[Math.floor(nx/TILE)] !== 1) enemy.x = nx;
     }
-    // Атака
     if (dist < p.r + enemy.r + 5 && time > enemy.lastAttack + 1000) {
       enemy.lastAttack = time;
-      p.hp -= 15; createParticles(p.x, p.y, '#ff2d75', 10);
+      if (!p.shield) { p.hp -= 15; createParticles(p.x, p.y, '#ff2d75', 10); }
     }
-    // Попадание пуль во врага
     for (let i = G.bullets.length-1; i >= 0; i--) {
       const b = G.bullets[i];
       if (Math.hypot(b.x - enemy.x, b.y - enemy.y) < enemy.r + b.r) {
         enemy.hp -= b.dmg; createParticles(b.x, b.y, '#ff2d75', 8);
         G.bullets.splice(i, 1);
-        if (enemy.hp <= 0) { enemy.dead = true; SAVE.coins += 20; persist(); refreshCoinDisplays(); }
+        if (enemy.hp <= 0) { enemy.dead = true; SAVE.coins += 25; persist(); refreshCoinDisplays(); }
       }
     }
   }
   G.enemies = G.enemies.filter(e => !e.dead);
 
-  // Сбор лута
   for (let i = G.loot.length-1; i >= 0; i--) {
     const l = G.loot[i];
     if (Math.hypot(p.x - l.x, p.y - l.y) < p.r + l.r) {
@@ -261,18 +282,15 @@ function update(dt, time) {
     }
   }
 
-  // Частицы
   for (let i = G.particles.length-1; i >= 0; i--) {
     const pt = G.particles[i];
     pt.x += pt.vx*dt; pt.y += pt.vy*dt; pt.life -= dt;
     if (pt.life <= 0) G.particles.splice(i, 1);
   }
 
-  // Камера
   G.camera.x = p.x - canvas.width / 2;
   G.camera.y = p.y - canvas.height / 2;
 
-  // HUD
   hpBar.style.width = Math.max(0, (p.hp / p.maxHp * 100)) + '%';
   hpText.textContent = `${Math.max(0, Math.ceil(p.hp))} / ${p.maxHp}`;
   hudWeapon.textContent = SAVE.currentWeapon;
@@ -298,7 +316,6 @@ function draw() {
   ctx.save();
   ctx.translate(-G.camera.x, -G.camera.y);
 
-  // Отрисовка карты
   const startCol = Math.max(0, Math.floor(G.camera.x / TILE) - 1);
   const endCol = Math.min(G.mapW - 1, Math.ceil((G.camera.x + canvas.width) / TILE));
   const startRow = Math.max(0, Math.floor(G.camera.y / TILE) - 1);
@@ -307,15 +324,14 @@ function draw() {
   for (let r = startRow; r <= endRow; r++) {
     for (let c = startCol; c <= endCol; c++) {
       if (G.maze[r][c] === 1) {
-        ctx.fillStyle = '#0f172a'; // Темный пол
+        ctx.fillStyle = '#0f172a'; 
         ctx.fillRect(c*TILE, r*TILE, TILE, TILE);
-        ctx.strokeStyle = '#1e293b'; // Неоновая обводка
+        ctx.strokeStyle = '#1e293b'; 
         ctx.lineWidth = 4;
         ctx.strokeRect(c*TILE+2, r*TILE+2, TILE-4, TILE-4);
       } else {
-        ctx.fillStyle = '#05070d'; // Коридор
+        ctx.fillStyle = '#05070d'; 
         ctx.fillRect(c*TILE, r*TILE, TILE, TILE);
-        // Сетка пола
         ctx.strokeStyle = 'rgba(0,229,255,0.05)';
         ctx.lineWidth = 1;
         ctx.strokeRect(c*TILE, r*TILE, TILE, TILE);
@@ -323,81 +339,83 @@ function draw() {
     }
   }
 
-  // Отрисовка лута
+  // Лут
   for (let l of G.loot) {
     ctx.save(); ctx.translate(l.x, l.y);
     if (l.type === 'medkit') {
-      ctx.fillStyle = '#ef4444';
-      ctx.fillRect(-12, -12, 24, 24);
-      ctx.fillStyle = '#fff';
-      ctx.fillRect(-3, -10, 6, 20); ctx.fillRect(-10, -3, 20, 6);
+      ctx.fillStyle = '#ef4444'; ctx.fillRect(-12, -12, 24, 24);
+      ctx.fillStyle = '#fff'; ctx.fillRect(-3, -10, 6, 20); ctx.fillRect(-10, -3, 20, 6);
     } else if (l.type === 'coin') {
-      ctx.fillStyle = '#fbbf24';
-      ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI*2); ctx.fill();
-      ctx.fillStyle = '#fef08a';
-      ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#fbbf24'; ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI*2); ctx.fill();
+      ctx.fillStyle = '#fef08a'; ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI*2); ctx.fill();
     } else if (l.type === 'shield') {
-      ctx.fillStyle = '#00e5ff';
-      ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(12, 0); ctx.lineTo(0, 12); ctx.lineTo(-12, 0); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#00e5ff'; ctx.beginPath(); ctx.moveTo(0, -12); ctx.lineTo(12, 0); ctx.lineTo(0, 12); ctx.lineTo(-12, 0); ctx.closePath(); ctx.fill();
     }
     ctx.restore();
   }
 
-  // Отрисовка пуль
+  // Пули
   for (let b of G.bullets) {
     ctx.fillStyle = b.color;
     ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, Math.PI*2); ctx.fill();
   }
 
-  // Отрисовка зомби
+  // Зомби
   for (let e of G.enemies) {
     ctx.save(); ctx.translate(e.x, e.y);
-    
-    // Тело зомби
-    ctx.fillStyle = '#4ade80';
-    ctx.beginPath(); ctx.arc(0, 0, e.r, 0, Math.PI*2); ctx.fill();
-    
-    // Красные глаза
-    ctx.fillStyle = '#ff0000';
-    ctx.beginPath(); ctx.arc(-6, -6, 4, 0, Math.PI*2); ctx.fill();
-    ctx.beginPath(); ctx.arc(6, -6, 4, 0, Math.PI*2); ctx.fill();
-    
-    // Кровь капает
-    ctx.fillStyle = '#991b1b';
-    ctx.fillRect(-8, 12, 16, 4);
-    
+    // Тень
+    ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.ellipse(0, 10, 20, 10, 0, 0, Math.PI*2); ctx.fill();
+    // Тело
+    ctx.fillStyle = '#4ade80'; ctx.beginPath(); ctx.arc(0, 0, e.r, 0, Math.PI*2); ctx.fill();
+    // Глаза
+    ctx.fillStyle = '#ff0000'; ctx.beginPath(); ctx.arc(-6, -6, 4, 0, Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.arc(6, -6, 4, 0, Math.PI*2); ctx.fill();
+    // Кровь
+    ctx.fillStyle = '#991b1b'; ctx.fillRect(-8, 12, 16, 4);
     ctx.restore();
   }
 
-  // Отрисовка игрока
+  // Игрок
   const p = G.player;
   const skin = PLAYER_SKINS[SAVE.currentPlayerSkin] || PLAYER_SKINS['Стандарт'];
   
   ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.angle);
   
-  // Щит
   if (p.shield) {
     ctx.strokeStyle = '#00e5ff'; ctx.lineWidth = 4;
     ctx.beginPath(); ctx.arc(0, 0, p.r + 10, 0, Math.PI*2); ctx.stroke();
   }
 
-  // Тело
-  ctx.fillStyle = skin.color;
-  ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI*2); ctx.fill();
-  
-  // Глаза
-  ctx.fillStyle = skin.eye;
-  ctx.beginPath(); ctx.arc(-6, -6, 4, 0, Math.PI*2); ctx.fill();
-  ctx.beginPath(); ctx.arc(6, -6, 4, 0, Math.PI*2); ctx.fill();
+  // Тень игрока
+  ctx.fillStyle = 'rgba(0,0,0,0.5)'; ctx.beginPath(); ctx.ellipse(0, 10, 20, 10, 0, 0, Math.PI*2); ctx.fill();
 
-  // Оружие
+  // Тело
+  ctx.fillStyle = skin.color; ctx.beginPath(); ctx.arc(0, 0, p.r, 0, Math.PI*2); ctx.fill();
+  // Глаза
+  ctx.fillStyle = skin.eye; ctx.beginPath(); ctx.arc(-6, -6, 4, 0, Math.PI*2); ctx.fill(); ctx.beginPath(); ctx.arc(6, -6, 4, 0, Math.PI*2); ctx.fill();
+
+  // Реалистичное оружие в руках
   const w = WEAPONS[SAVE.currentWeapon];
   ctx.fillStyle = w.color;
-  ctx.fillRect(p.r, -5, 25, 10);
+  
+  if (SAVE.currentWeapon === 'Пистолет') {
+    ctx.fillRect(p.r - 5, -4, 20, 8); // Ствол
+    ctx.fillRect(p.r + 5, 0, 8, 12); // Рукоять
+  } else if (SAVE.currentWeapon === 'Узи') {
+    ctx.fillRect(p.r - 5, -6, 25, 12); // Ствол
+    ctx.fillRect(p.r + 5, 0, 6, 15); // Магазин
+  } else if (SAVE.currentWeapon === 'Дробовик') {
+    ctx.fillRect(p.r - 5, -5, 35, 10); // Длинный ствол
+    ctx.fillRect(p.r, 5, 10, 10); // Приклад
+  } else if (SAVE.currentWeapon === 'Снайперка') {
+    ctx.fillRect(p.r - 5, -3, 45, 6); // Очень длинный ствол
+    ctx.fillRect(p.r + 10, -10, 10, 8); // Прицел
+  } else if (SAVE.currentWeapon === 'РПГ') {
+    ctx.fillStyle = '#333'; ctx.fillRect(p.r - 5, -8, 40, 16); // Труба
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(p.r + 30, -10, 10, 20); // Боеголовка
+  }
 
   ctx.restore();
 
-  // Частицы (поверх всего)
   for (let pt of G.particles) {
     ctx.globalAlpha = pt.life * 2;
     ctx.fillStyle = pt.color;
