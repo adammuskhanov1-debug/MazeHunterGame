@@ -3,26 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MAZE HUNTER</title>
+<title>MAZE HUNTER 2D</title>
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 <div id="app">
-
-  <!-- ===== ГЛАВНОЕ МЕНЮ ===== -->
   <div class="screen active" id="screen-main">
     <h1 class="title">MAZE HUNTER</h1>
-    <p class="subtitle">100 уровней • 5 миров • бесконечный режим</p>
+    <p class="subtitle">2D Хоррор • Выживание • Лабиринт</p>
     <div class="menu">
       <button class="btn" data-goto="campaign">▶ Кампания</button>
       <button class="btn" data-goto="endless">♾ Бесконечный режим</button>
       <button class="btn" data-goto="shop">🛒 Магазин</button>
       <button class="btn" data-goto="settings">⚙ Настройки</button>
-      <button class="btn danger" id="btn-exit">✖ Выход</button>
     </div>
   </div>
 
-  <!-- ===== КАМПАНИЯ ===== -->
   <div class="screen" id="screen-campaign">
     <div class="panel">
       <h2>Кампания</h2>
@@ -34,18 +30,14 @@
     </div>
   </div>
 
-  <!-- ===== БЕСКОНЕЧНЫЙ РЕЖИМ ===== -->
   <div class="screen" id="screen-endless">
     <div class="panel">
       <h2>Бесконечный режим</h2>
-      <p style="text-align:center;color:#6b7a99;margin-bottom:16px;font-size:13px;">Выбери карту</p>
-      <div class="maps-grid" id="maps-list"></div>
-      <p style="text-align:center;color:#6b7a99;margin-bottom:10px;font-size:13px;">Выбери сложность</p>
+      <p style="text-align:center;color:#6b7a99;margin-bottom:16px;font-size:13px;">Выбери сложность</p>
       <div class="diff-row" id="diff-row">
         <button class="diff-btn selected" data-diff="easy">Лёгкая</button>
         <button class="diff-btn" data-diff="normal">Средняя</button>
         <button class="diff-btn" data-diff="hard">Сложная</button>
-        <button class="diff-btn" data-diff="nightmare">Кошмар</button>
       </div>
       <div style="text-align:center;">
         <button class="btn" style="width:220px;margin:0 auto;" id="btn-start-endless">▶ Начать</button>
@@ -54,45 +46,22 @@
     </div>
   </div>
 
-  <!-- ===== МАГАЗИН ===== -->
   <div class="screen" id="screen-shop">
     <div class="panel">
       <h2>Магазин</h2>
       <p style="text-align:center;font-size:20px;font-weight:800;color:#fbbf24;margin-bottom:16px;" id="shop-coins">💰 0</p>
       <div class="shop-tabs" id="shop-tabs">
         <button class="shop-tab active" data-tab="weapons">Оружие</button>
-        <button class="shop-tab" data-tab="skins-weapon">Скины оружия</button>
         <button class="shop-tab" data-tab="skins-player">Скины игрока</button>
-        <button class="shop-tab" data-tab="upgrades">Апгрейды</button>
       </div>
       <div class="shop-grid" id="shop-grid"></div>
       <button class="back-btn" data-goto="main">← Назад</button>
     </div>
   </div>
 
-  <!-- ===== НАСТРОЙКИ ===== -->
   <div class="screen" id="screen-settings">
     <div class="panel">
       <h2>Настройки</h2>
-      <div class="setting-row">
-        <label>Графика</label>
-        <select id="set-graphics">
-          <option value="low">Низкая</option>
-          <option value="medium" selected>Средняя</option>
-          <option value="high">Высокая</option>
-        </select>
-      </div>
-      <div class="setting-row">
-        <label>Звук</label>
-        <select id="set-sound">
-          <option value="on" selected>Вкл</option>
-          <option value="off">Выкл</option>
-        </select>
-      </div>
-      <div class="setting-row">
-        <label>Громкость</label>
-        <input type="range" id="set-volume" min="0" max="100" value="70" style="width:200px;">
-      </div>
       <div class="setting-row">
         <label>Управление</label>
         <select id="set-controls">
@@ -108,24 +77,21 @@
     </div>
   </div>
 
-  <!-- ===== ИГРОВОЙ ЭКРАН ===== -->
   <div class="screen" id="screen-game">
     <canvas id="game-canvas"></canvas>
     <div id="hud">
       <div class="hud-top">
-        <div>
-          <div class="hp-bar-wrap">
-            <div class="hp-bar" id="hp-bar"></div>
-            <div class="hp-text" id="hp-text">200 / 200</div>
-          </div>
+        <div class="hp-bar-wrap">
+          <div class="hp-bar" id="hp-bar"></div>
+          <div class="hp-text" id="hp-text">200 / 200</div>
         </div>
         <div class="hud-coins" id="hud-coins">💰 0</div>
       </div>
+      <div class="hud-bottom" id="hud-weapon">Пистолет</div>
     </div>
+    <button id="btn-pause">II</button>
   </div>
-
 </div>
-
 <script src="game.js"></script>
 </body>
 </html>
